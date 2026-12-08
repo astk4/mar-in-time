@@ -14,7 +14,11 @@ import { ConfigDataService } from '../config-service';
   styleUrl: './side-info.css',
 })
 export class SideInfo {
+
+  private sideWidthVW: number = 28;
+
   isOpen: boolean = false;
+  widthVW: number = 0;
 
   @ViewChild(CoordinatesDisplay) coordDisplay!: CoordinatesDisplay;
   @ViewChild(PointSummary) pointSummary!: PointSummary;
@@ -42,5 +46,6 @@ export class SideInfo {
 
   onToggle() {
     this.isOpen = !this.isOpen;
+    this.widthVW = this.isOpen ? this.sideWidthVW : 0;
   }
 }

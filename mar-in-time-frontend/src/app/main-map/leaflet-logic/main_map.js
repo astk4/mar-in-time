@@ -5,7 +5,7 @@ import { initMarkerLayer, onZoomForMarkersChanged } from "./ship_markers.js";
 
 var basicMap;
 var eezLayer;
-let minLat = -85.05112878, maxLat = 85.05112878,
+let minLat = -80, maxLat = 85.05112878,
     minLong = -180, maxLong = 180;
 var prevZoomLevel = 4;
 var layersToRemove = [];
@@ -18,6 +18,10 @@ export function registerOnMapClickCallback(callback) {
 }
 export function setOsConfigData(cfd) {
   osConfigData = cfd;
+}
+
+export async function invalidateMapSize() {
+  basicMap.invalidateSize({ pan: false });
 }
 
 async function myOnMove() 

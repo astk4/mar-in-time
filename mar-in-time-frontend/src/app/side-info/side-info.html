@@ -1,4 +1,4 @@
-<div [ngClass]="{'closed': !isOpen, 'opened': isOpen}" 
+<div [style.width]="widthVW + 'vw'"
      class="border-l-4 border-blue-500" id="side-info">
     @if (isOpen) {
         <button id="toggle-side" (click)="onToggle()"
