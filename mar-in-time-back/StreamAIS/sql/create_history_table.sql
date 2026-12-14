@@ -1,6 +1,5 @@
 CREATE TABLE IF NOT EXISTS AIS_History
 (
-    SessionId UInt32 CODEC(Delta, LZ4),
     SessionStartTime DateTime64 CODEC(Delta(4), LZ4),
     SessionElapsedMillis UInt64 CODEC(Delta, LZ4),
     
@@ -45,4 +44,4 @@ CREATE TABLE IF NOT EXISTS AIS_History
 )
 ENGINE = MergeTree()
 PARTITION BY toYYYYMM(SessionStartTime)
-ORDER BY (SessionId, SessionElapsedMillis);
+ORDER BY (SessionStartTime, SessionElapsedMillis);

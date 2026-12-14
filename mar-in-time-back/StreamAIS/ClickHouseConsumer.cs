@@ -9,7 +9,7 @@ namespace StreamAIS
     {
         private static readonly string[] historyColumns = new string[]
         {
-            "SessionId", "SessionStartTime", "SessionElapsedMillis",
+            "SessionStartTime", "SessionElapsedMillis",
             "MMSI", "RepeatIndicator", "AisMessageType",
             "Position_Lat", "Position_Long", "Position_Accuracy",
             "Position_NavigationStatus", "Position_RateOfTurn",
@@ -29,7 +29,6 @@ namespace StreamAIS
         private readonly ConcurrentQueue<object[]> queue;
 
         private readonly int minBatchSize;
-        private readonly uint histSessionId;
         private TimeSpan batchInterval;
         private int queueCount;
 
@@ -45,9 +44,6 @@ namespace StreamAIS
 
             double historyIntervalSec = configuration.GetValue<double>("Clickhouse:BatchIntervalSec");
             this.batchInterval = TimeSpan.FromSeconds(historyIntervalSec);
-            
-            object sesId = chClient.ExecuteScalarAsync("select * from AIS_SessionsAmount").Result;
-            this.histSessionId = sesId == null ? 0 : (uint)sesId + 1;
         }
 
         public override async Task ConsumingLoop()
@@ -71,9 +67,8 @@ namespace StreamAIS
         public void CollectEntry(AISResult aisRes)
         {
             object[] entry = ConvertAisToObject(aisRes);
-            entry[0] = histSessionId;
-            entry[1] = sessionStart;
-            entry[2] = (long)((DateTime.UtcNow - sessionStart).TotalMilliseconds);
+            entry[0] = sessionStart;
+            entry[1] = (long)((DateTime.UtcNow - sessionStart).TotalMilliseconds);
 
             queue.Enqueue(entry);
             Interlocked.Increment(ref queueCount);
@@ -81,59 +76,59 @@ namespace StreamAIS
 
         private static object[] ConvertAisToObject(AISResult aismsg)
         {
-            object[] result = new object[36];
+            object[] result = new object[35];
 
-            result[3] = aismsg.UserMMSI;
-            result[4] = aismsg.Repeated;
+            result[2] = aismsg.UserMMSI;
+            result[3] = aismsg.Repeated;
 
             if (aismsg.Position != null)
             {
-                result[5] = 1;
+                result[4] = 1;
 
-                result[6] = aismsg.Position.Latitude;
-                result[7] = aismsg.Position.Longitude;
-                result[8] = aismsg.Position.PositionAccuracy;
-                result[9] = aismsg.Position.NavigationalStatus;
-                result[10] = aismsg.Position.RateOfTurn;
-                result[11] = aismsg.Position.Cog;
-                result[12] = aismsg.Position.Sog;
-                result[13] = aismsg.Position.TrueHeading;
-                result[14] = aismsg.Position.TimeStopSeconds;
-                result[15] = aismsg.Position.SpecialManeuver;
+                result[5] = aismsg.Position.Latitude;
+                result[6] = aismsg.Position.Longitude;
+                result[7] = aismsg.Position.PositionAccuracy;
+                result[8] = aismsg.Position.NavigationalStatus;
+                result[9] = aismsg.Position.RateOfTurn;
+                result[10] = aismsg.Position.Cog;
+                result[11] = aismsg.Position.Sog;
+                result[12] = aismsg.Position.TrueHeading;
+                result[13] = aismsg.Position.TimeStopSeconds;
+                result[14] = aismsg.Position.SpecialManeuver;
             }
             else if (aismsg.ShipData != null)
             {
-                result[5] = 5;
+                result[4] = 5;
 
-                result[16] = aismsg.ShipData.Name;
-                result[17] = aismsg.ShipData.ShipType;
-                result[18] = aismsg.ShipData.DimA;
-                result[19] = aismsg.ShipData.DimB;
-                result[20] = aismsg.ShipData.DimC;
-                result[21] = aismsg.ShipData.DimD;
+                result[15] = aismsg.ShipData.Name;
+                result[16] = aismsg.ShipData.ShipType;
+                result[17] = aismsg.ShipData.DimA;
+                result[18] = aismsg.ShipData.DimB;
+                result[19] = aismsg.ShipData.DimC;
+                result[20] = aismsg.ShipData.DimD;
 
-                result[22] = aismsg.ShipData.CallSign;
-                result[23] = aismsg.ShipData.IMONumber;
+                result[21] = aismsg.ShipData.CallSign;
+                result[22] = aismsg.ShipData.IMONumber;
 
-                result[24] = aismsg.ShipData.EtaMinute;
-                result[25] = aismsg.ShipData.EtaHour;
-                result[26] = aismsg.ShipData.EtaDay;
-                result[27] = aismsg.ShipData.EtaMonth;
+                result[23] = aismsg.ShipData.EtaMinute;
+                result[24] = aismsg.ShipData.EtaHour;
+                result[25] = aismsg.ShipData.EtaDay;
+                result[26] = aismsg.ShipData.EtaMonth;
 
-                result[28] = aismsg.ShipData.MaxStaticDraught;
-                result[29] = aismsg.ShipData.Destination;
+                result[27] = aismsg.ShipData.MaxStaticDraught;
+                result[28] = aismsg.ShipData.Destination;
 
-                result[30] = aismsg.ShipData.VendorIdName;
-                result[31] = aismsg.ShipData.VendorIdSerial;
-                result[32] = aismsg.ShipData.VendorIdModel;
+                result[29] = aismsg.ShipData.VendorIdName;
+                result[30] = aismsg.ShipData.VendorIdSerial;
+                result[31] = aismsg.ShipData.VendorIdModel;
             }
             else //if safety != null
             {
-                result[5] = 12;
+                result[4] = 12;
 
-                result[33] = aismsg.Safety.Text;
-                result[34] = aismsg.Safety.DestinationMMSI;
-                result[35] = aismsg.Safety.Retransmission;
+                result[32] = aismsg.Safety.Text;
+                result[33] = aismsg.Safety.DestinationMMSI;
+                result[34] = aismsg.Safety.Retransmission;
             }
 
             return result;

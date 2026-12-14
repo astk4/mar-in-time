@@ -36,7 +36,6 @@ namespace StreamAIS
             string envStringKey = inContainer ? "Docker" : "Main";
             ClickHouseClient clickHouseClient = new ClickHouseClient(confRoot["Clickhouse:ConnectionString:" + envStringKey]!);
             await RunSqlFromFile(clickHouseClient, "sql/create_history_table.sql");
-            await RunSqlFromFile(clickHouseClient, "sql/create_sessions_amount_view.sql");
 
             var producerConsumerChannel = Channel.CreateBounded<MessageKitDto>(new BoundedChannelOptions(1000)
             {
@@ -93,7 +92,6 @@ namespace StreamAIS
                 {
                     byte[] prevMsgBuffer = ArrayPool<byte>.Shared.Rent(BufferSize);
                     byte[] crtBuffer = ArrayPool<byte>.Shared.Rent(BufferSize);
-                    //byte[] messageTypeBuffer = ArrayPool<byte>.Shared.Rent(maxTypeLength);
 
                     WebSocketReceiveResult result = await cws.ReceiveAsync(crtBuffer, CancellationToken.None);
 
@@ -101,7 +99,6 @@ namespace StreamAIS
                     {
                         ArrayPool<byte>.Shared.Return(prevMsgBuffer);
                         ArrayPool<byte>.Shared.Return(crtBuffer);
-                        //ArrayPool<byte>.Shared.Return(messageTypeBuffer);
                         break;
                     }
 
